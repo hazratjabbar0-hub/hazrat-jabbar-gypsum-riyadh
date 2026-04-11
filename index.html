@@ -89,7 +89,6 @@
             transform: rotate(180deg);
         }
 
-        /* Force phone numbers to stay LTR in RTL mode */
         body.rtl .contact-item a,
         body.rtl .phone-link,
         body.rtl .whatsapp-link,
@@ -782,7 +781,7 @@
     </style>
 </head>
 <body>
-    <!-- WhatsApp Float Button - Updated Number -->
+    <!-- WhatsApp Float Button -->
     <a href="https://wa.me/966554351725" class="whatsapp-float" target="_blank">
         <i class="fab fa-whatsapp"></i>
     </a>
@@ -832,7 +831,7 @@
         </div>
     </nav>
 
-    <!-- Hero Section - Using Local Image 1.jpg -->
+    <!-- Hero Section -->
     <section id="home" class="hero">
         <div class="hero-slider">
             <div class="slide active" style="background-image: linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.5)), url('1.jpg')">
@@ -922,7 +921,7 @@
         </div>
     </section>
 
-    <!-- Projects Gallery - Using Local Images 3.jpg, 4.jpg, 5.jpg, 6.jpg -->
+    <!-- Projects Gallery -->
     <section id="projects" class="projects">
         <div class="container">
             <div class="section-header">
@@ -939,7 +938,7 @@
         </div>
     </section>
 
-    <!-- Videos Section - Using Local Videos (vedio1.mp4, vedio2.mp4, vedio3.mp4) -->
+    <!-- Videos Section -->
     <section id="videos" class="videos">
         <div class="container">
             <div class="section-header">
@@ -1154,33 +1153,20 @@
                 const enText = item.getAttribute('data-en');
                 const arText = item.getAttribute('data-ar');
                 if (lang === 'en' && enText) {
-                    // Keep the original text structure but replace the name part
                     const icon = item.querySelector('i');
                     const strongTag = item.querySelector('strong');
                     if (strongTag) {
                         strongTag.textContent = enText;
-                        // Update the text after strong
                         const textNode = Array.from(item.childNodes).find(node => node.nodeType === 3 && node.textContent.trim());
                         if (textNode) {
                             textNode.textContent = ` (${arText})`;
                         }
                     } else {
-                        // Simple list item without strong
-                        const text = item.textContent;
-                        const newText = text.replace(/[^\u0600-\u06FF\s]+/g, enText);
-                        if (newText !== text) {
-                            item.childNodes.forEach(node => {
-                                if (node.nodeType === 3) {
-                                    node.textContent = enText;
-                                }
-                            });
-                        } else {
-                            item.childNodes.forEach(node => {
-                                if (node.nodeType === 3) {
-                                    node.textContent = enText;
-                                }
-                            });
-                        }
+                        item.childNodes.forEach(node => {
+                            if (node.nodeType === 3) {
+                                node.textContent = enText;
+                            }
+                        });
                     }
                 } else if (lang === 'ar' && arText) {
                     const icon = item.querySelector('i');
@@ -1227,7 +1213,7 @@
             });
         });
 
-        // Projects Data - Using Local Images 3.jpg, 4.jpg, 5.jpg, 6.jpg
+        // Projects Data
         const projectsData = [
             { title: "Modern Gypsum Ceiling | أسقف جبس حديثة", category: "ceiling", image: "3.jpg", description: "Beautiful gypsum board false ceiling with LED lighting" },
             { title: "Decorative Gypsum & Cornices | ديكور جبس وكرانيش", category: "decorative", image: "4.jpg", description: "Ornamental gypsum board with detailed moldings and cornices" },
@@ -1260,12 +1246,71 @@
             });
         });
 
-        // Form submission
+        // ============================================
+        // FORM SUBMISSION - WHATSAPP INTEGRATION (METHOD 3)
+        // ============================================
         const contactForm = document.getElementById('contact-form');
         if(contactForm) {
             contactForm.addEventListener('submit', (e) => {
                 e.preventDefault();
-                alert('Thank you! We\'ll contact you within 30 minutes. شكراً! سنتواصل معك خلال 30 دقيقة.');
+                
+                // Get form data
+                const name = contactForm.querySelector('input[type="text"]').value;
+                const phone = contactForm.querySelector('input[type="tel"]').value;
+                const email = contactForm.querySelector('input[type="email"]').value;
+                const service = contactForm.querySelector('select').value;
+                const message = contactForm.querySelector('textarea').value;
+                const whatsappPref = contactForm.querySelector('input[type="checkbox"]').checked ? "✅ Yes (Preferred)" : "❌ No";
+                
+                // Validate required fields
+                if (!name || !phone) {
+                    alert(currentLang === 'en' 
+                        ? '⚠️ Please fill in your Name and Phone Number.' 
+                        : '⚠️ الرجاء إدخال الاسم ورقم الهاتف.');
+                    return;
+                }
+                
+                // Create formatted WhatsApp message
+                const whatsappMessage = `🏗️ *NEW GYPSUM SERVICE REQUEST* 🏗️
+━━━━━━━━━━━━━━━━━━━━
+📋 *CUSTOMER DETAILS*
+━━━━━━━━━━━━━━━━━━━━
+👤 *Name:* ${name}
+📞 *Phone:* ${phone}
+✉️ *Email:* ${email || 'Not provided'}
+
+━━━━━━━━━━━━━━━━━━━━
+🛠️ *SERVICE DETAILS*
+━━━━━━━━━━━━━━━━━━━━
+🔧 *Service Required:* ${service}
+💬 *WhatsApp Preferred:* ${whatsappPref}
+
+━━━━━━━━━━━━━━━━━━━━
+📝 *MESSAGE*
+━━━━━━━━━━━━━━━━━━━━
+${message || 'No additional message provided'}
+
+━━━━━━━━━━━━━━━━━━━━
+⏰ *Request Time:* ${new Date().toLocaleString()}
+🌐 *Source:* Hazrat Jabbar Gypsum Website
+━━━━━━━━━━━━━━━━━━━━
+📱 *Please contact this customer as soon as possible.*`;
+                
+                // Encode message for URL
+                const encodedMessage = encodeURIComponent(whatsappMessage);
+                
+                // Create WhatsApp URL (using the business number)
+                const whatsappUrl = `https://wa.me/966554351725?text=${encodedMessage}`;
+                
+                // Open WhatsApp in new tab
+                window.open(whatsappUrl, '_blank');
+                
+                // Show confirmation message
+                alert(currentLang === 'en' 
+                    ? '✅ Thank you! WhatsApp will open. Please send the pre-filled message to confirm your request.\n\nWe will respond within 30 minutes.' 
+                    : '✅ شكراً! سيتم فتح واتساب. الرجاء إرسال الرسالة المملوءة مسبقاً لتأكيد طلبك.\n\nسنتواصل معك خلال 30 دقيقة.');
+                
+                // Reset form
                 contactForm.reset();
             });
         }
@@ -1319,23 +1364,19 @@
         let currentLang = 'en';
         function updateLanguage(lang) {
             currentLang = lang;
-            // Update all data-key elements
             document.querySelectorAll('[data-key]').forEach(el => {
                 const key = el.getAttribute('data-key');
                 if(translations[lang][key]) el.innerText = translations[lang][key];
             });
-            // Update placeholders
             document.querySelectorAll('[data-key-placeholder]').forEach(el => {
                 const key = el.getAttribute('data-key-placeholder');
                 if(translations[lang][key]) el.placeholder = translations[lang][key];
             });
-            // Update specific elements with classes (call and whatsapp labels)
             const callLabels = document.querySelectorAll('.call-label');
             const whatsappLabels = document.querySelectorAll('.whatsapp-label');
             callLabels.forEach(el => { if(translations[lang].callNow) el.innerText = translations[lang].callNow; });
             whatsappLabels.forEach(el => { if(translations[lang].whatsappNow) el.innerText = translations[lang].whatsappNow; });
             
-            // Update location names
             updateLocationNames(lang);
             
             document.getElementById('langToggle').innerHTML = lang === 'en' ? '🇸🇦 العربية' : '🇬🇧 English';
